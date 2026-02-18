@@ -1,0 +1,210 @@
+@using CGPACalculator.Models.DTO
+@using CGPACalculator.Models.Enums
+@model CourseDto
+@{
+    ViewData["Title"] = "Add Course";
+}
+<style>
+    /* ===== Page Background ===== */
+    body {
+        background: linear-gradient(135deg, #ecfeff, #f8fafc);
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    /* ===== Wrapper ===== */
+    .add-course-page {
+        max-width: 700px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    /* ===== Card ===== */
+    .add-course-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 32px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ===== Title ===== */
+    .add-course-card h2 {
+        text-align: center;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 25px;
+    }
+
+    /* ===== Form Groups ===== */
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    /* ===== Inputs ===== */
+    .form-control {
+        border-radius: 10px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5f5;
+    }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.2);
+    }
+
+    /* ===== Validation ===== */
+    .text-danger {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 10px 20px;
+        min-width: 140px;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        border: none;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+        border: none;
+        color: #fff;
+    }
+
+    /* ===== Button Layout ===== */
+    .form-actions {
+        display: flex;
+        gap: 14px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    /* ===== Alerts ===== */
+    .alert {
+        border-radius: 12px;
+        font-weight: 500;
+    }
+
+    /* ===== Responsive ===== */
+    @@media (max-width: 576px) {
+        .add-course-card {
+            padding: 24px;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="add-course-page">
+    <div class="add-course-card">
+
+        <h2>Add New Course</h2>
+
+        <!-- TempData messages -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <form asp-action="Add" method="post">
+
+            <div class="form-group">
+                <label asp-for="CourseName"></label>
+                <input asp-for="CourseName" class="form-control" required/>
+                <span asp-validation-for="CourseName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CourseCode"></label>
+                <input asp-for="CourseCode" class="form-control" />
+                <span asp-validation-for="CourseCode" class="text-danger" required></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CreditUnit"></label>
+                <input asp-for="CreditUnit" class="form-control" type="number" min="1" max="6" required />
+                <span asp-validation-for="CreditUnit" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Grade"></label>
+                <select asp-for="Grade"
+                        class="form-control"
+                        asp-items="Html.GetEnumSelectList<Grade>()" required>
+                </select>
+                <span asp-validation-for="Grade" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    Add Course
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+@* <h2>Add New Course</h2>
+
+<!-- TempData messages -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form asp-action="Add" method="post">
+    <div class="form-group">
+        <label asp-for="CourseName"></label>
+        <input asp-for="CourseName" class="form-control" />
+        <span asp-validation-for="CourseName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CourseCode"></label>
+        <input asp-for="CourseCode" class="form-control" />
+        <span asp-validation-for="CourseCode" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CreditUnit"></label>
+        <input asp-for="CreditUnit" class="form-control" type="number" min="1" max="6" />
+        <span asp-validation-for="CreditUnit" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Grade"></label>
+        <select asp-for="Grade" class="form-control" asp-items="Html.GetEnumSelectList<Grade>()"></select>
+        <span asp-validation-for="Grade" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Add Course</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} *@

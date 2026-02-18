@@ -1,0 +1,354 @@
+@using CGPACalculator.Models.DTO
+@using CGPACalculator.Models.Entity
+@model CourseResultDto
+@{
+    ViewData["Title"] = "Course List";
+}
+
+
+<style>
+    /* ===== Global Background ===== */
+    body {
+        background: linear-gradient(135deg, #eef2ff, #f8fafc);
+        min-height: 100vh;
+    }
+
+    /* ===== Main Wrapper ===== */
+    .course-wrapper {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 24px;
+    }
+
+    /* ===== Card Container ===== */
+    .course-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ===== Heading ===== */
+    .course-card h2 {
+        text-align: center;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 25px;
+    }
+
+    /* ===== CGPA Box ===== */
+    .cgpa-box {
+        background: #f1f5f9;
+        border-left: 5px solid #2563eb;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 8px 18px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: #fff;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        border: none;
+    }
+
+    /* ===== Alerts ===== */
+    .alert {
+        border-radius: 10px;
+        font-weight: 500;
+    }
+
+    /* ===== Table Styling ===== */
+    .table {
+        margin-top: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table thead {
+        background: #1e293b;
+        color: #ffffff;
+    }
+
+    .table th {
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+        transition: 0.2s ease-in-out;
+    }
+
+    /* ===== Empty State ===== */
+    .empty-row {
+        text-align: center;
+        font-weight: 500;
+        color: #64748b;
+    }
+
+ /* ===== Table Improvements ===== */
+    .table {
+        background: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .table thead {
+        background: #0f172a;
+        color: #ffffff;
+    }
+
+    .table th {
+        padding: 14px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    .table td {
+        padding: 14px;
+        vertical-align: middle;
+        font-weight: 500;
+        color: #1e293b;
+    }
+
+    .table tbody tr:hover {
+        background: #f1f5f9;
+    }
+
+    /* ===== Responsive Table ===== */
+    @@media (max-width: 768px) {
+        .table thead {
+            display: none;
+        }
+
+        .table, .table tbody, .table tr, .table td {
+            display: block;
+            width: 100%;
+        }
+
+        .table tr {
+            background: #ffffff;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        }
+
+        .table td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
+
+        .table td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+    }
+</style>
+
+
+<div class="course-wrapper">
+    <div class="course-card">
+
+        <h2>Course List</h2>
+
+        <!-- TempData messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <!-- Courses Table -->
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Course Name</th>
+                    <th>Course Code</th>
+                    <th>Credit Unit</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Courses.Any())
+                {
+                    foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <td data-label="Course Name">@course.CourseName</td>
+                            <td data-label="Course Code">@course.CourseCode</td>
+                            <td data-label="Credit Unit">@course.CreditUnit</td>
+                            <td data-label="Grade">@course.Grade</td>
+                            <td data-label="Actions">
+                                <a asp-action="Delete"
+                                   asp-route-id="@course.Id"
+                                   class="btn btn-danger btn-sm">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="empty-row">
+                            No Course added yet.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+                <!-- CGPA display -->
+                @if (Model.CGPA != null)
+                {
+                    <div class="cgpa-box">
+                        @* Your Current CGPA: @ViewBag.CGPA *@
+                        Your Current CGPA: @Model.CGPA
+                    </div>
+                }
+                <!-- Add button -->
+        <p>
+            <a asp-action="Add" class="btn btn-primary">Add New Course</a>
+            <a asp-action="Clear" class="btn btn-warning"
+               onclick="return confirm('Are you sure you want to clear all courses?');">
+                Clear All Courses
+            </a>
+        </p>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* <h2>Course List</h2>
+
+<!-- TempData messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<!-- CGPA display -->
+@if (ViewBag.CGPA != null)
+{
+    <h4>Your Current CGPA: @ViewBag.CGPA</h4>
+}
+
+<!-- Add button -->
+<p>
+    <a asp-action="Add" class="btn btn-primary">Add New Course</a>
+    <a asp-action="Clear" class="btn btn-warning" 
+       onclick="return confirm('Are you sure you want to clear all courses?');">Clear All Courses</a>
+</p>
+
+<!-- Courses Table -->
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Course Name</th>
+            <th>Course Code</th>
+            <th>Credit Unit</th>
+            <th>Grade</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var course in Model)
+            {
+                <tr>
+                    <td>@course.CourseName</td>
+                    <td>@course.CourseCode</td>
+                    <td>@course.CreditUnit</td>
+                    <td>@course.Grade</td>
+                <td>
+                    <a asp-action="Delete" asp-route-id="@course.Id" 
+                    class="btn btn-danger btn-sm">Delete</a>
+                </td>
+
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5">No courses added yet.</td>
+            </tr>
+        }
+    </tbody>
+</table> *@
